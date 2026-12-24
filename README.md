@@ -26,9 +26,13 @@ source/
   images/                # 站点图片（头像等）
   about/                 # 关于页
   links/                 # 友链页
+  talks/                 # Talk 页与发布的 BrownieSlide（静态 HTML）
+  _data/talks.json       # Talk 列表数据
   tags/                  # 标签云页
   categories/            # 分类页
   search/                # 搜索页
+tools/
+  publish-talk.mjs       # 发布 BrownieSlide 的脚本
 themes/lyc/
   _config.yml            # 主题配置（导航、首页介绍、版权）
   layout/                # EJS 模板
@@ -45,6 +49,7 @@ themes/lyc/
 - **深色 / 浅色配色**：深色在 `themes/lyc/source/css/style.css`，浅色在 `themes/lyc/source/css/light.css`。右上角的按钮会记住访客的选择（localStorage），默认深色。
 - **友链**：编辑 `source/links/index.md` 中的卡片。
 - **关于页**：编辑 `source/about/index.md`。
+- **Talk 页**：底栏导航项在 `themes/lyc/_config.yml`，列表数据在 `source/_data/talks.json`，页面模板是 `themes/lyc/layout/talks.ejs`。
 
 ## 写文章
 
@@ -72,6 +77,30 @@ mathjax: true
 ```
 
 - 文章的 `tags` 会显示在标签页；也可以添加 `categories` 字段使用分类页。
+
+## 发布 Talk（BrownieSlide）
+
+底栏的 **Talk** 指向 `/talks/`，里面列出所有已发布的讲稿，点击标题直接打开对应幻灯片。
+
+1. 在 BrownieSlide 项目里改好 `slides.md`。封面第一行的一级标题会作为 Talk 标题。运行 `npm run build`，或在网页编辑器里导出新的 `BrownieSlide.html`。
+2. 回到博客目录，运行发布脚本：
+
+   ```powershell
+   npm run talk -- --slug essential-computer-knowledge
+   ```
+
+   - 默认从博客同级的 `../BrownieSlide` 读取 `BrownieSlide.html` 和 `assets/`。新讲稿的日期取当天；重复发布同一个 `slug` 时保留原日期。
+   - 项目在别处时，用 `--project` 指定；想覆盖标题或日期时，加 `--title`、`--date`：
+
+   ```powershell
+   node tools/publish-talk.mjs --project "D:\slides\my-talk" --slug my-talk --title "标题" --date 2026-12-25
+   ```
+
+   - 脚本会检查讲稿里引用的每个 `assets/...` 是否存在，然后复制整套 `assets/`，把 HTML 写到 `source/talks/<slug>/index.html`，并更新 `source/_data/talks.json`。
+3. 本地预览 `npm run start`，打开 <http://localhost:4000/talks/> 检查。
+4. 提交并推送到 `hexo-source` 分支，GitHub Actions 会自动构建和部署。
+
+幻灯片是独立的静态 HTML，`_config.yml` 的 `skip_render` 已把 `talks/*/index.html` 和 `talks/*/assets/**` 排除在 Hexo 渲染之外，只做原样复制。`assets/` 必须随 HTML 一起部署：BrownieSlide 只内嵌 `assets/` 第一层的图片，子目录（如本例的 `assets/lec1/`）会保留为相对路径引用。
 
 ## 部署
 

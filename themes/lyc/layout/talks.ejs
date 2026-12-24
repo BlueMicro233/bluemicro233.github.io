@@ -1,0 +1,22 @@
+<article class="post page h-entry">
+  <header>
+    <h1 class="posttitle p-name"><%= page.title || 'Talk' %></h1>
+  </header>
+  <div class="content e-content">
+    <% var talks = (site.data.talks || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }); %>
+    <% if (talks.length) { %>
+    <ul class="post-list talk-list">
+      <% talks.forEach(function (talk) { %>
+      <li class="post-item">
+        <div class="meta">
+          <time datetime="<%= talk.date %>" class="dt-published"><%= talk.date %></time>
+        </div>
+        <span><a href="<%- url_for('/talks/' + talk.slug + '/') %>"><%= talk.title %></a></span>
+      </li>
+      <% }); %>
+    </ul>
+    <% } else { %>
+    <p>还没有 Talk。</p>
+    <% } %>
+  </div>
+</article>
