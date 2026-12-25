@@ -3,8 +3,9 @@
  * 发布一篇 BrownieSlide 讲稿到博客的 Talk 页。
  *
  * 用法：
- *   node tools/publish-talk.mjs --slug <slug> [--project <BrownieSlide 目录>]
+ *   node tools/publish-talk.mjs <slug> [--project <BrownieSlide 目录>]
  *       [--title <标题>] [--date <YYYY-MM-DD>] [--html <文件名>]
+ *   node tools/publish-talk.mjs --slug <slug> [选项]
  *
  * 默认从博客同级的 ../BrownieSlide 读取 BrownieSlide.html 和 assets/，
  * 标题取自讲稿封面的第一个一级标题，日期默认为当天。
@@ -19,6 +20,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function usage() {
   console.log(`用法：
+  node tools/publish-talk.mjs <slug> [选项]
   node tools/publish-talk.mjs --slug <slug> [选项]
 
 选项：
@@ -43,14 +45,29 @@ function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    if (arg === '--') {
+      // 有些 npm 配置会把 `--slug` 之类的前导短横线吞掉，位置参数是更稳妥的写法。
+      continue;
+    }
     if (arg === '--help' || arg === '-h') {
       args.help = true;
     } else if (arg.startsWith('--')) {
-      const key = arg.slice(2);
-      const value = argv[i + 1];
-      if (value === undefined || value.startsWith('--')) fail(`参数 --${key} 缺少值`);
+      const equals = arg.indexOf('=');
+      let key;
+      let value;
+      if (equals > 2) {
+        key = arg.slice(2, equals);
+        value = arg.slice(equals + 1);
+      } else {
+        key = arg.slice(2);
+        value = argv[i + 1];
+        if (value === undefined || value.startsWith('--')) fail(`参数 --${key} 缺少值`);
+        i += 1;
+      }
       args[key] = value;
-      i += 1;
+    } else if (!args.slug) {
+      // 支持 `npm run talk -- essential-computer-knowledge`。
+      args.slug = arg;
     } else {
       fail(`无法识别的参数：${arg}`);
     }
